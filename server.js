@@ -7,18 +7,67 @@ const path = require('node:path');
 const PORT = process.env.PORT === undefined ? 8787 : Number(process.env.PORT);
 const HOST = '127.0.0.1';
 const UPSTREAM = process.env.DEEPSEEK_API_ENDPOINT || 'https://api.deepseek.com/chat/completions';
-const HTML_PATH = path.join(__dirname, 'dictionary_v10.html');
+const HTML_FILES = new Map([
+    ['/', 'dictionary_workspace.html'],
+    ['/dictionary_workspace.html', 'dictionary_workspace.html'],
+    ['/dictionary_workspace_right.html', 'dictionary_workspace_right.html'],
+    ['/dictionary_v11.html', 'dictionary_v11.html'],
+    ['/dictionary_v10.5.html', 'dictionary_v10.5.html'],
+    ['/dictionary_v10.3.html', 'dictionary_v10.3.html'],
+    ['/dictionary_v10.2.html', 'dictionary_v10.2.html'],
+    ['/dictionary_v10.1.html', 'dictionary_v10.1.html'],
+    ['/dictionary_v10.html', 'dictionary_v10.html']
+]);
+const ASSET_FILES = new Map([
+    ['/wordlist.js', 'wordlist.js'],
+    ['/workspace_bridge.js', 'workspace_bridge.js'],
+    ['/workspace_right_enhancements.js', 'workspace_right_enhancements.js'],
+    ['/workspace_sync_core.js', 'workspace_sync_core.js'],
+    ['/workspace_cloud.js', 'workspace_cloud.js'],
+    ['/vendor/fflate.min.js', 'vendor/fflate.min.js']
+]);
+const IMAGE_FILES = new Map([
+    ['/assets/huanyu-wentong-favicon.png', ['assets/huanyu-wentong-favicon.png', 'image/png']],
+    ['/assets/huanyu-wentong-mark-160.webp', ['assets/huanyu-wentong-mark-160.webp', 'image/webp']],
+    ['/assets/huanyu-wentong-wordmark-600.webp', ['assets/huanyu-wentong-wordmark-600.webp', 'image/webp']]
+]);
 
 const server = http.createServer(async (req, res) => {
-    if (req.method === 'GET' && (req.url === '/' || req.url === '/dictionary_v10.html')) {
+    const pathname = new URL(req.url, `http://${HOST}`).pathname;
+    const htmlFile = HTML_FILES.get(pathname);
+    const assetFile = ASSET_FILES.get(pathname);
+    const imageFile = IMAGE_FILES.get(pathname);
+    if (req.method === 'GET' && htmlFile) {
         try {
-            const html = await fs.promises.readFile(HTML_PATH, 'utf8');
+            const html = await fs.promises.readFile(path.join(__dirname, htmlFile), 'utf8');
             const marked = html.replace('</head>', '<meta name="dictionary-local-proxy" content="1">\n</head>');
             res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
             res.end(marked);
         } catch {
             res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
-            res.end('Cannot read dictionary_v10.html');
+            res.end(`Cannot read ${htmlFile}`);
+        }
+        return;
+    }
+    if (req.method === 'GET' && assetFile) {
+        try {
+            const source = await fs.promises.readFile(path.join(__dirname, assetFile));
+            res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
+            res.end(source);
+        } catch {
+            res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+            res.end(`Cannot read ${assetFile}`);
+        }
+        return;
+    }
+    if (req.method === 'GET' && imageFile) {
+        try {
+            const source = await fs.promises.readFile(path.join(__dirname, imageFile[0]));
+            res.writeHead(200, { 'Content-Type': imageFile[1], 'Cache-Control': 'public, max-age=86400' });
+            res.end(source);
+        } catch {
+            res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+            res.end(`Cannot read ${imageFile[0]}`);
         }
         return;
     }
@@ -80,5 +129,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-    console.log(`Open http://${HOST}:${server.address().port}/dictionary_v10.html`);
+    console.log(`Open http://${HOST}:${server.address().port}/dictionary_workspace.html`);
 });

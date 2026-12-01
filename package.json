@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/dictionary.test.js",
+    "test": "node tests/dictionary.test.js && node tests/sync.test.js && node tests/wordlist.test.js && node tests/workspace.test.js && node tests/workspace_sync_core.test.js && node tests/workspace_cloud.test.js",
     "test:server": "node tests/server.test.js"
   },
   "private": true,

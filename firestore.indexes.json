@@ -1,0 +1,15 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "queries",
+      "fieldPath": "record",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "wordlistChunks",
+      "fieldPath": "records",
+      "indexes": []
+    }
+  ]
+}
